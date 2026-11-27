@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.next/
+out/
+
+# secrets -- never commit these
+.env
+.env.local
+.env.production
+
+# share the template, keep the real values private
+!.env.example
+
+# uploaded bus photos are user data, not source
+uploads/
+
+.DS_Store
+*.tsbuildinfo
