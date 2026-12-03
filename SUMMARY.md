@@ -308,6 +308,16 @@ A hands-on full-stack / MERN Stack (MongoDB, Express, React, Node.js) course tha
 - [ ] Mobile-responsive navigation (hamburger menu)
 - **Exercise**: Add dashboard stats and polish the app
 
+### Lesson 27.1: In-App Notifications
+- [ ] `Notification` model -- one row per recipient, `readAt` date instead of an `isRead` boolean
+- [ ] Four endpoints: list, unread count, mark one read, mark all read
+- [ ] Ownership as part of the query; 404 (never 403) for somebody else's row
+- [ ] Emitting from the booking/payment events that already send emails (`void ... .catch()`)
+- [ ] Polling the unread count with React Query `refetchInterval` -- and why not WebSockets
+- [ ] Bell with unread badge in both the navbar and the owner header (shadcn `Popover`)
+- [ ] Notifications page with unread filter and pagination
+- **Exercise**: Light up the owner's bell when a guest books, and prove a guest cannot read it
+
 ---
 
 ## Phase 8: Deployment (Lesson 28)
@@ -390,6 +400,7 @@ Beginner-friendly map of the tools professionals use around the app itself. Not 
 | 25 | Date availability, booking status flow | Mongoose, date handling |
 | 26 | Payment gateway, signature verification | eSewa API, crypto |
 | 27 | Data aggregation, dashboards, UX polish | Mongoose aggregation |
+| 27.1 | In-app notifications, unread badge, polling vs WebSockets | React Query `refetchInterval`, shadcn Popover |
 | 28 | Cloud deployment, managed database | Render, Vercel, Atlas |
 | 29 | Bonus tour of the industry -- git, DNS, Cloudflare, AWS, Docker, CI/CD, monitoring, testing, code quality, payment gateways | Landscape lesson |
 | 30 | Single-page portfolio site, data-first content, brand tokens, Firebase Hosting, custom `.np` domain via Cloudflare | Vite, React, shadcn/ui, Firebase |

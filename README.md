@@ -83,6 +83,7 @@ react-node-course/
 ├── SUMMARY.md                 # Step-by-step curriculum checklist
 ├── CLAUDE.md                  # Project configuration
 ├── PROJECT_TITLE_IDEAS.md     # Final year project title ideas + viva prep
+├── PRESENTATION_FORMAT.md    # Guide for the project defence presentation
 ├── assets/                    # Screenshots used in this README
 ├── lessons/                   # Individual lesson files (01-30)
 ├── project-lessons/           # Final year project lessons (Next.js track)
@@ -310,12 +311,14 @@ After the course, students build a final year project in groups of two. These us
 
 | File | Purpose |
 |------|---------|
+| [PRESENTATION_FORMAT.md](PRESENTATION_FORMAT.md) | Project defence — the 10-slide format, slide-by-slide examples, demo route and viva questions |
 | [PROJECT_TITLE_IDEAS.md](PROJECT_TITLE_IDEAS.md) | 24 booking-style project titles with feature ideas, viva questions, and a group allocation tracker |
 | [project-lessons/01-nextjs-and-shadcn-setup.md](project-lessons/01-nextjs-and-shadcn-setup.md) | Frontend setup — Next.js + shadcn/ui |
 | [project-lessons/01.2-mongodb-atlas-setup.md](project-lessons/01.2-mongodb-atlas-setup.md) | MongoDB Atlas — cluster, database user, network access, connection string |
 | [project-lessons/02-backend-skeleton.md](project-lessons/02-backend-skeleton.md) | Backend setup — Express + TypeScript + Mongoose skeleton |
 | [project-lessons/03-github-setup-and-teamwork.md](project-lessons/03-github-setup-and-teamwork.md) | GitHub: private repo, collaborators, daily git commands, Pull Request workflow |
 | [project-lessons/04-auth-with-cookies.md](project-lessons/04-auth-with-cookies.md) | Auth module in Next.js — JWT stored in a cookie with js-cookie, protected routes |
+| [project-lessons/05-deployment.md](project-lessons/05-deployment.md) | Deployment — Next.js to Vercel, Express to Render, CORS, env vars, free-tier limits |
 
 ---
 

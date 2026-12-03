@@ -17,6 +17,9 @@ import {
   bookingPaymentReceivedGuestEmail,
   bookingPaymentReceivedOwnerEmail,
 } from "../services/mailService";
+// Aliased because this file already has a local notifyPaymentReceived that
+// sends the emails -- the alias keeps both call sites unambiguous.
+import { notifyPaymentReceived as notifyPaymentReceivedInApp } from "../services/notificationService";
 
 // POST /api/payments/initiate  (frontend)
 // Returns the eSewa form action URL and the signed payload the frontend
@@ -134,6 +137,10 @@ export const esewaSuccessCallback = async (
     if (ok) {
       void notifyPaymentReceived(booking).catch((err) => {
         console.error("Payment receipt emails failed:", err);
+      });
+
+      void notifyPaymentReceivedInApp(booking).catch((err) => {
+        console.error("Payment in-app notification failed:", err);
       });
     }
 

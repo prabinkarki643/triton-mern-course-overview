@@ -30,7 +30,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useCreateBooking } from "@/hooks/useBookings";
 import { useInitiateEsewaPayment } from "@/hooks/usePayments";
-import { bookingSchema, type BookingFormData } from "@/schemas/bookingSchema";
+import {
+  bookingSchema,
+  type BookingFormData,
+  type BookingFormInput,
+} from "@/schemas/bookingSchema";
 import type { Room } from "@/types/room";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -52,7 +56,11 @@ function BookingForm({ room }: BookingFormProps) {
   const { mutate: createBooking, isPending } = useCreateBooking();
   const { mutate: initiateEsewa } = useInitiateEsewaPayment();
 
-  const form = useForm<BookingFormData>({
+  // Three generics, not one: <Input, context, Output>. The schema coerces
+  // number fields, so what the form holds while you type is not what the
+  // schema produces on submit. One generic would force those to be the
+  // same type and TypeScript rejects it.
+  const form = useForm<BookingFormInput, unknown, BookingFormData>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       checkIn: "",

@@ -5,6 +5,7 @@ node_modules
 database.sqlite
 uploads/
 dist/
+.next/
 .DS_Store
 *.pem
 *.key

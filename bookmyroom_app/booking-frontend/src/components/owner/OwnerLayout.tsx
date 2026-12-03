@@ -11,6 +11,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { OwnerSidebar } from "./OwnerSidebar";
 import { HeaderBreadcrumbs } from "./HeaderBreadcrumbs";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 function OwnerLayout() {
   return (
@@ -21,6 +22,11 @@ function OwnerLayout() {
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <HeaderBreadcrumbs homeUrl="/owner/dashboard" />
+          {/* ml-auto pushes the bell to the right edge without disturbing
+              the breadcrumbs. Same component as the Navbar uses. */}
+          <div className="ml-auto flex items-center">
+            <NotificationBell />
+          </div>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
           <Outlet />

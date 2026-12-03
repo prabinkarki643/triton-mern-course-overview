@@ -7,7 +7,7 @@
 - Listing the owner's rooms with the **generic `<DataTable>`** from Lesson 17.1 (server-side pagination + URL-synced filters)
 - Defining typed columns with `useRoomColumns()` returning `ColumnDef<Room>[]`
 - Writing a complete form with the new **shadcn `Field` primitives** (`Field`, `FieldLabel`, `FieldError`, `FieldDescription`, `FieldGroup`) driven by React Hook Form's `Controller`
-- Validating with Zod and deriving types via `z.infer`
+- Validating with Zod, and why a coerced schema needs **two** derived types (`z.input` and `z.output`)
 - Building `FormData` for multipart file uploads with Axios (for room creation and adding more images later)
 - Previewing selected images before uploading and revoking object URLs on unmount
 - Editing rooms with a **split UI**: text fields save via JSON PUT; image gallery uses separate Add/Delete endpoints so individual photos can be added or removed without touching the whole gallery
@@ -1535,7 +1535,7 @@ That is it -- 30 lines for a fully filterable, paginated, URL-synced rooms table
 
 ## 23.14 Room Form Schema (Zod)
 
-A single schema used by both Add and Edit. We use `z.coerce.number()` for the numeric fields so HTML inputs (which emit strings) are converted cleanly.
+A single schema used by both Add and Edit. The numeric fields use `z.coerce.number<string | number>()`, because an `<input type="number">` hands React a **string** while you type and we want a real number on submit. Spelling out `<string | number>` states what the field actually receives — a bare `z.coerce.number()` has an input type of `unknown`, which cannot be passed to `<Input value>`.
 
 ```ts
 // webapp/src/schemas/roomSchema.ts
@@ -1555,17 +1555,22 @@ export const roomFormSchema = z.object({
     .min(2, 'Location is required')
     .max(100, 'Location cannot exceed 100 characters'),
   price: z.coerce
-    .number({ invalid_type_error: 'Price must be a number' })
+    .number<string | number>()
     .positive('Price must be greater than 0'),
   capacity: z.coerce
-    .number({ invalid_type_error: 'Capacity must be a number' })
+    .number<string | number>()
     .int('Capacity must be a whole number')
     .min(1, 'Capacity must be at least 1')
     .max(50, 'Capacity cannot exceed 50'),
   amenities: z.array(z.string()).optional().default([]),
 });
 
-export type RoomFormData = z.infer<typeof roomFormSchema>;
+// Because the numeric fields are coerced, the type going IN (what the form
+// holds while you type) differs from the type coming OUT (what you get on
+// submit). z.infer is an alias for z.output, so one type cannot describe
+// both ends -- we export each separately.
+export type RoomFormInput = z.input<typeof roomFormSchema>;
+export type RoomFormData = z.output<typeof roomFormSchema>;
 
 export const AMENITY_OPTIONS: string[] = [
   'WiFi',
@@ -1664,7 +1669,10 @@ function AddRoom(): JSX.Element {
   const { mutate: createRoom, isPending } = useCreateRoom();
   const { files, previews, onSelect } = useImagePreviews();
 
-  const form = useForm<RoomFormData>({
+  // Three generics: <Input, context, Output>. One generic would claim the
+  // form holds a number while you are still typing a string, and the
+  // zodResolver would not type-check.
+  const form = useForm<RoomFormInput, unknown, RoomFormData>({
     resolver: zodResolver(roomFormSchema),
     defaultValues: {
       title: '',
@@ -1981,7 +1989,10 @@ function EditRoom(): JSX.Element {
   const { mutate: deleteImage } = useDeleteRoomImage();
   const { files, previews, onSelect, clear: clearPreviews } = useImagePreviews();
 
-  const form = useForm<RoomFormData>({
+  // Three generics: <Input, context, Output>. One generic would claim the
+  // form holds a number while you are still typing a string, and the
+  // zodResolver would not type-check.
+  const form = useForm<RoomFormInput, unknown, RoomFormData>({
     resolver: zodResolver(roomFormSchema),
     defaultValues: {
       title: '',
@@ -2391,7 +2402,7 @@ Add an "Image order" PATCH endpoint on the backend (`PATCH /api/rooms/:id/images
 8. **URL is the source of truth** for table state via `useSearchParams` -- bookmarkable, refresh-proof, shareable
 9. **shadcn `Field` primitives** (`Field`, `FieldLabel`, `FieldError`, `FieldDescription`, `FieldGroup`) compose with React Hook Form's `Controller` -- no `Form` provider, no hidden wiring, full control over each input
 10. **Always wire `id={field.name}` and `aria-invalid={fieldState.invalid}`** on the input -- this is the small-but-essential accessibility glue that the old `Form` wrapper used to do automatically
-11. **Zod with `z.coerce.number()`** converts string inputs to numbers cleanly; `z.infer` derives types from the schema
+11. **Zod with `z.coerce.number<string | number>()`** converts string inputs to numbers cleanly. A coerced schema has two types -- `z.input` (what the form holds) and `z.output` (what submit produces) -- so forms use `useForm<Input, unknown, Output>`
 12. **Files live outside the schema** -- track them with a dedicated hook because Zod cannot validate `File` objects
 13. **`FormData`** is required for multipart upload; the same field name (`'images'`) can be appended multiple times for arrays of files
 14. **`URL.createObjectURL`** inside a `useEffect` with cleanup `URL.revokeObjectURL` prevents memory leaks from preview blobs
