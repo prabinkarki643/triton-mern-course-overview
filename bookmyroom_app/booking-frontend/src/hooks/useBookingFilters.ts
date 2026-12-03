@@ -16,7 +16,12 @@ export function useBookingFilters() {
   const setFilters = (updates: Partial<BookingFilters>): void => {
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(updates)) {
-      if (value === undefined || value === "" || value === null) {
+      // No `value === ""` test here: every filter is a number or a
+      // BookingStatus literal, so "" is not a value this can hold, and
+      // every call site clears a filter with `undefined`. (useRoomFilters
+      // DOES test for "" -- its search and location filters are plain
+      // strings, where an empty box really does mean "no filter".)
+      if (value === undefined || value === null) {
         next.delete(key);
       } else {
         next.set(key, String(value));

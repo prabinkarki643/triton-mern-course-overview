@@ -16,17 +16,20 @@ export const roomFormSchema = z.object({
     .min(2, "Location is required")
     .max(100, "Location cannot exceed 100 characters"),
   price: z.coerce
-    .number()
+    .number<string | number>()
     .positive("Price must be greater than 0"),
   capacity: z.coerce
-    .number()
+    .number<string | number>()
     .int("Capacity must be a whole number")
     .min(1, "Capacity must be at least 1")
     .max(50, "Capacity cannot exceed 50"),
   amenities: z.array(z.string()).optional().default([]),
 });
 
-export type RoomFormData = z.infer<typeof roomFormSchema>;
+// price and capacity are z.coerce fields, so input and output types differ
+// -- see the long note in bookingSchema.ts.
+export type RoomFormInput = z.input<typeof roomFormSchema>;
+export type RoomFormData = z.output<typeof roomFormSchema>;
 
 export const AMENITY_OPTIONS: string[] = [
   "WiFi",

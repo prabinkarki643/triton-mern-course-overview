@@ -502,7 +502,7 @@ export const registerSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
   phone: z.string().min(7, 'Phone number must be at least 7 digits'),
   role: z.enum(['owner', 'user'], {
-    errorMap: () => ({ message: 'Please select a role' }),
+    message: 'Please select a role',
   }),
 });
 

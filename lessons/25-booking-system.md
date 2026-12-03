@@ -1207,13 +1207,13 @@ export const bookingSchema = z
     checkIn: z.string().min(1, "Check-in date required"),
     checkOut: z.string().min(1, "Check-out date required"),
     guests: z.coerce
-      .number()
+      .number<string | number>()
       .int()
       .min(1, "At least 1 guest")
       .max(20, "Up to 20 guests"),
     // Only "cod" in Lesson 25; Lesson 26 will widen this enum.
     paymentMethod: z.enum(["cod"], {
-      errorMap: () => ({ message: "Please select a payment method" }),
+      message: "Please select a payment method",
     }),
   })
   .refine((data) => new Date(data.checkOut) > new Date(data.checkIn), {
@@ -1221,10 +1221,13 @@ export const bookingSchema = z
     path: ["checkOut"],
   });
 
-export type BookingFormData = z.infer<typeof bookingSchema>;
+// `guests` is coerced, so input and output types differ -- z.infer (an
+// alias for z.output) cannot describe both ends. Export each separately.
+export type BookingFormInput = z.input<typeof bookingSchema>;
+export type BookingFormData = z.output<typeof bookingSchema>;
 ```
 
-`z.coerce.number()` converts the string from the `<input type="number">` into a real number before validating.
+`z.coerce.number<string | number>()` converts the string from the `<input type="number">` into a real number before validating. The `<string | number>` states what the field actually receives; a bare `z.coerce.number()` has an input type of `unknown`, which cannot be handed to `<Input value>`.
 
 ### The Component
 
@@ -1279,7 +1282,9 @@ function BookingForm({ room }: BookingFormProps): JSX.Element {
   const navigate = useNavigate();
   const { mutate: createBooking, isPending } = useCreateBooking();
 
-  const form = useForm<BookingFormData>({
+  // Three generics: <Input, context, Output> -- see the note under the
+  // schema. One generic would not type-check against the resolver.
+  const form = useForm<BookingFormInput, unknown, BookingFormData>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       checkIn: "",
@@ -2741,7 +2746,7 @@ Frontend (booking-frontend/src/):
 │   ├── useBookings.ts                     # query keys + one hook per action + toasts
 │   └── useBookingFilters.ts               # URL <-> filter state sync
 ├── schemas/
-│   └── bookingSchema.ts                   # Zod schema + z.infer type
+│   └── bookingSchema.ts                   # Zod schema + input/output types
 ├── services/
 │   └── bookingApi.ts                      # axios + unwraps { data } / { data, meta }
 └── types/

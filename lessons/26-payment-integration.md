@@ -932,7 +932,7 @@ export type PaymentMethod = "cod" | "esewa";   // was: "cod"
 ```ts
 // booking-frontend/src/schemas/bookingSchema.ts  (diff)
 paymentMethod: z.enum(["cod", "esewa"], {   // was: ["cod"]
-  errorMap: () => ({ message: "Please select a payment method" }),
+  message: "Please select a payment method",
 }),
 ```
 

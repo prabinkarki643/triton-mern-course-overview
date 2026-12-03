@@ -83,7 +83,7 @@ const todoSchema = z.object({
     .max(100, "Title must be under 100 characters")
     .trim(),
   priority: z.enum(["low", "medium", "high"], {
-    errorMap: () => ({ message: "Please select a priority" }),
+    message: "Please select a priority",
   }),
   description: z.string().optional(), // optional field
 });
@@ -327,7 +327,7 @@ export const todoSchema = z.object({
     .max(100, "Title must be under 100 characters")
     .trim(),
   priority: z.enum(["low", "medium", "high"], {
-    errorMap: () => ({ message: "Please select a priority" }),
+    message: "Please select a priority",
   }),
 });
 

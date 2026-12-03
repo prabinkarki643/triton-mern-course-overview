@@ -17,11 +17,12 @@ export function useNotificationFilters() {
   const setFilters = (updates: Partial<NotificationFilters>): void => {
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(updates)) {
-      // Note the difference from useBookingFilters: that hook also tests
-      // for "" because it carries a string filter (status). Every filter
-      // here is a number or a boolean, so "" is impossible -- and
-      // TypeScript rightly rejects the comparison. `false` is dropped
-      // rather than written, so turning the toggle off leaves a clean URL
+      // No `value === ""` test here. Compare with useRoomFilters, which
+      // does have one: its search and location filters are plain strings,
+      // where an empty box genuinely means "no filter". Every filter here
+      // is a number or a boolean, so "" is not a value this can hold --
+      // and TypeScript rejects the comparison. `false` is dropped rather
+      // than written, so turning the toggle off leaves a clean URL
       // instead of "?unreadOnly=false".
       if (value === undefined || value === null || value === false) {
         next.delete(key);

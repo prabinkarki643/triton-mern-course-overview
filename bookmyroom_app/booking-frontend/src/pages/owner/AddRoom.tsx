@@ -21,6 +21,7 @@ import {
   roomFormSchema,
   AMENITY_OPTIONS,
   type RoomFormData,
+  type RoomFormInput,
 } from "@/schemas/roomSchema"
 
 function AddRoom() {
@@ -28,7 +29,11 @@ function AddRoom() {
   const { mutate: createRoom, isPending } = useCreateRoom()
   const { files, previews, onSelect } = useImagePreviews()
 
-  const form = useForm<RoomFormData>({
+  // Three generics, not one: <Input, context, Output>. The schema coerces
+  // number fields, so what the form holds while you type is not what the
+  // schema produces on submit. One generic would force those to be the
+  // same type and TypeScript rejects it.
+  const form = useForm<RoomFormInput, unknown, RoomFormData>({
     resolver: zodResolver(roomFormSchema),
     defaultValues: {
       title: "",
