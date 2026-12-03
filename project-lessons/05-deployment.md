@@ -298,13 +298,27 @@ Just one, for now:
 
 **The trailing `/api` matters.** Your routes are mounted at `/api/...` on the backend, and your services call `api.get("/auth/me")`. Miss it and every single request 404s.
 
-If your project also uses an app URL — for a QR code target, a share link, an email — set that too:
+If your project needs to know **its own** public URL — for a QR code target, a share link, an email — think before adding a second variable. There are two cases, and the first is more common than people expect.
 
-| Key | Value |
-|---|---|
-| `NEXT_PUBLIC_APP_URL` | `https://your-project.vercel.app` |
+**The URL points back at the same app, and the code runs in the browser.** Use `window.location.origin` and add no variable at all. The origin the visitor is already on is by definition the right one — on localhost, on a LAN address, or on your deployed domain — so it cannot drift. The bus-ticket project's e-ticket QR does exactly this:
 
-You do not know that URL yet. Deploy once, read the URL Vercel gives you, then come back and set it.
+```tsx
+const verifyUrl = `${window.location.origin}/tickets/${booking.ticketRef}`;
+```
+
+`window` does not exist during the server render, so this belongs in a client component behind a mount guard — render a same-size placeholder until then, or the layout jumps.
+
+**The URL must be known on the server**, where there is no `window` — an email body built by the backend, or Open Graph metadata. Only then is a variable the right tool, and **mind the name**: a value only the server reads does *not* take the `NEXT_PUBLIC_` prefix. That prefix means "ship this to the browser", so using it here would publish a value nothing in the browser needs.
+
+In practice you probably already have it. Your backend got `CLIENT_URL` in §5.6, so an email it sends can build links from that:
+
+```ts
+const link = `${process.env.CLIENT_URL}/bookings/${booking._id}`;
+```
+
+If a **server component** in the Next.js app needs it too, add a plain `APP_URL` (no prefix) on Vercel and read it with `process.env.APP_URL`. You do not know the URL until the first deploy, so deploy once, read what Vercel gives you, set it, then **redeploy** — for the reason in §5.7.
+
+> Why prefer the origin where you can: a `NEXT_PUBLIC_` value is baked in at build time (§5.7). Forget to update it on deploy and every printed ticket carries a QR pointing at `http://localhost:3003` — unscannable, and nothing warns you. `window.location.origin` has no such failure mode.
 
 ### Step 4: Deploy
 

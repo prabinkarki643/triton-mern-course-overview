@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBookingTicket } from "@/hooks/useBookings";
+import { useIsMounted } from "@/hooks/use-is-mounted";
 import {
   formatDateWithWeekday,
   formatDuration,
@@ -32,11 +33,13 @@ import {
 } from "@/lib/status";
 import { BUS_TYPE_LABELS } from "@/types/bus";
 
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3003";
-
 export default function TicketClient({ bookingId }: { bookingId: string }) {
   const { data: booking, isLoading } = useBookingTicket(bookingId);
+
+  // The QR target is built from window.location.origin, which does not
+  // exist during the server render -- hence the mount guard. It must be
+  // called before any early return, because hooks cannot run conditionally.
+  const mounted = useIsMounted();
 
   if (isLoading) {
     return (
@@ -63,7 +66,17 @@ export default function TicketClient({ bookingId }: { bookingId: string }) {
 
   const trip = booking.trip;
   const StatusIcon = bookingStatusIcon[booking.status];
-  const verifyUrl = `${APP_URL}/tickets/${booking.ticketRef}`;
+  // The origin the viewer is already on is by definition the right one to
+  // encode -- this page and /tickets/<ref> are the same app, so it cannot
+  // drift. A NEXT_PUBLIC_ variable would be inlined at BUILD time instead,
+  // so one forgotten deploy prints "http://localhost:3003/..." onto every
+  // real ticket: unscannable, with nothing to warn you. See project lesson
+  // 05 sections 5.5 and 5.7.
+  //
+  // Empty until mount; the QR is not rendered until then either.
+  const verifyUrl = mounted
+    ? `${window.location.origin}/tickets/${booking.ticketRef}`
+    : "";
 
   return (
     <div className="mx-auto max-w-lg px-4 py-8">
@@ -185,13 +198,18 @@ export default function TicketClient({ bookingId }: { bookingId: string }) {
                   canvas. White background + dark foreground regardless of
                   theme -- a scanner needs contrast, not a dark-mode QR. */}
               <div className="rounded-lg bg-white p-2">
-                <QRCode
-                  value={verifyUrl}
-                  size={116}
-                  bgColor="#ffffff"
-                  fgColor="#0b0b0b"
-                  level="M"
-                />
+                {mounted ? (
+                  <QRCode
+                    value={verifyUrl}
+                    size={116}
+                    bgColor="#ffffff"
+                    fgColor="#0b0b0b"
+                    level="M"
+                  />
+                ) : (
+                  // Same 116px box, so the ticket does not reflow on mount.
+                  <div className="size-[116px]" aria-hidden />
+                )}
               </div>
               <p className="text-muted-foreground mt-2 max-w-[120px] text-[10px] leading-tight">
                 Scan to verify this ticket
