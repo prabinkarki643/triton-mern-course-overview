@@ -316,6 +316,7 @@ After the course, students build a final year project in groups of two. These us
 | [project-lessons/02-backend-skeleton.md](project-lessons/02-backend-skeleton.md) | Backend setup — Express + TypeScript + Mongoose skeleton |
 | [project-lessons/03-github-setup-and-teamwork.md](project-lessons/03-github-setup-and-teamwork.md) | GitHub: private repo, collaborators, daily git commands, Pull Request workflow |
 | [project-lessons/04-auth-with-cookies.md](project-lessons/04-auth-with-cookies.md) | Auth module in Next.js — JWT stored in a cookie with js-cookie, protected routes |
+| [project-lessons/05-deployment.md](project-lessons/05-deployment.md) | Deployment — Next.js to Vercel, Express to Render, CORS, env vars, free-tier limits |
 
 ---
 
