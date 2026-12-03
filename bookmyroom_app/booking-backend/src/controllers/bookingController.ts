@@ -14,6 +14,11 @@ import {
   bookingStatusUpdatedGuestEmail,
   bookingPaymentReceivedGuestEmail,
 } from "../services/mailService";
+import {
+  notifyGuestBookingStatus,
+  notifyOwnerBookingCreated,
+  notifyPaymentReceived,
+} from "../services/notificationService";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -92,6 +97,12 @@ export const createBooking = async (
     // Fire-and-forget owner notification. SMTP outage never fails the booking.
     void notifyOwnerOfNewBooking(populated).catch((err) => {
       console.error("Booking email notification failed:", err);
+    });
+
+    // The in-app notification is a separate fire-and-forget: the bell
+    // should light up even if the email bounces, and vice versa.
+    void notifyOwnerBookingCreated(populated).catch((err) => {
+      console.error("Booking in-app notification failed:", err);
     });
 
     res.status(201).json({ data: populated });
@@ -329,6 +340,10 @@ export const updateBookingStatus = async (
       void notifyGuestOfStatusChange(updated, status).catch((err) => {
         console.error("Guest email notification failed:", err);
       });
+
+      void notifyGuestBookingStatus(updated, status).catch((err) => {
+        console.error("Status in-app notification failed:", err);
+      });
     }
 
     res.json({ data: updated });
@@ -384,6 +399,10 @@ export const markBookingPaid = async (
     if (populated) {
       void notifyGuestOfPayment(populated).catch((err) => {
         console.error("Payment receipt email (guest) failed:", err);
+      });
+
+      void notifyPaymentReceived(populated).catch((err) => {
+        console.error("Payment in-app notification failed:", err);
       });
     }
 

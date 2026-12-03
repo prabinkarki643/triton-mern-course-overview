@@ -11,6 +11,7 @@ import RoomListing from "@/pages/RoomListing"
 import RoomDetail from "@/pages/RoomDetail"
 import MyBookings from "@/pages/MyBookings"
 import BookingDetail from "@/pages/BookingDetail"
+import NotificationsPage from "@/pages/NotificationsPage"
 import { UserDashboard } from "@/pages/UserDashboard"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import OwnerLayout from "@/components/owner/OwnerLayout"
@@ -60,6 +61,14 @@ export function App() {
               <div className="mx-auto max-w-3xl px-4 py-8">
                 <ProfilePage />
               </div>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsPage />
             </ProtectedRoute>
           }
         />

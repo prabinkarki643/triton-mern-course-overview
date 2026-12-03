@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -92,6 +93,10 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Logged-in only -- a visitor has nothing to be notified about,
+              and polling while logged out would trip the 401 redirect in
+              api.ts. */}
+          {user && <NotificationBell />}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="hover:bg-muted focus-visible:ring-ring flex items-center gap-2 rounded-full border bg-background py-1 pl-1 pr-3 outline-none transition-colors focus-visible:ring-2">
