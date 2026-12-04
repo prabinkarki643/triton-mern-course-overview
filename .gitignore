@@ -6,6 +6,8 @@ database.sqlite
 uploads/
 dist/
 .next/
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store
 *.pem
 *.key
